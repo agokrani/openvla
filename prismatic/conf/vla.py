@@ -198,6 +198,68 @@ class Exp_SigLIP_224px_Droid_Wipe(Exp_SigLIP_224px_Bridge):
     data_mix: str = "droid_wipe"
 
 
+# === GPT-OSS Configurations ===
+
+# = [8 GPU] GPT-OSS 20B + DINOSigLIP 224px + Bridge (Adapter Training) =
+@dataclass
+class Exp_GPTOSS_20B_DinoSigLIP_224px_Bridge(VLAConfig):
+    vla_id: str = "gptoss-dinosiglip-224px+20b+mx-bridge"
+    base_vlm: Union[str, Path] = "gptoss-dinosiglip-224px+20b"
+    
+    # Adapter training: freeze both backbones, only train adapters
+    freeze_vision_backbone: bool = True
+    freeze_llm_backbone: bool = True
+    unfreeze_last_llm_layer: bool = False
+
+    # Data Mixture Parameters
+    data_mix: str = "bridge"
+    shuffle_buffer_size: int = 256_000
+
+    # Optimization Parameters
+    epochs: int = 1000
+    max_steps: Optional[int] = None
+
+    # Hardware optimized for GPT-OSS 20B (less aggressive than full training)
+    expected_world_size: int = 4  # Can work with fewer GPUs since only adapters train
+    global_batch_size: int = 64   # Smaller batch size
+    per_device_batch_size: int = 16
+
+    # Conservative learning for large model adapter training
+    learning_rate: float = 5e-5
+    weight_decay: float = 0.01
+    max_grad_norm: float = 1.0
+    lr_scheduler_type: str = "linear-warmup+cosine-decay"
+    warmup_ratio: float = 0.1
+
+    train_strategy: str = "fsdp-full-shard"
+
+# = [8 GPU] GPT-OSS 20B + DINOSigLIP 224px + OXE Magic Soup++ (Adapter Training) =
+@dataclass
+class Exp_GPTOSS_20B_DinoSigLIP_224px_OXE_Magic_Soup_Plus(Exp_GPTOSS_20B_DinoSigLIP_224px_Bridge):
+    vla_id: str = "gptoss-dinosiglip-224px+20b+mx-oxe-magic-soup-plus"
+    
+    data_mix: str = "oxe_magic_soup_plus"
+    
+    # Scale up for full dataset training
+    expected_world_size: int = 8
+    global_batch_size: int = 128
+    per_device_batch_size: int = 16
+
+# = [16 GPU] GPT-OSS 120B + DINOSigLIP 224px + Bridge (Adapter Training) =
+@dataclass
+class Exp_GPTOSS_120B_DinoSigLIP_224px_Bridge(Exp_GPTOSS_20B_DinoSigLIP_224px_Bridge):
+    vla_id: str = "gptoss-dinosiglip-224px+120b+mx-bridge"
+    base_vlm: Union[str, Path] = "gptoss-dinosiglip-224px+120b"
+    
+    # 120B model needs more GPUs even for adapter training
+    expected_world_size: int = 8
+    global_batch_size: int = 32   # Much smaller batch size
+    per_device_batch_size: int = 4
+    
+    # Very conservative learning rate for 120B model
+    learning_rate: float = 1e-5
+
+
 # === Define a VLA Registry Enum for Reference & Validation ===
 @unique
 class VLARegistry(Enum):
@@ -224,6 +286,11 @@ class VLARegistry(Enum):
 
     # === DROID Fine-tuning Configs ===
     SIGLIP_224PX_MX_DROID_WIPE = Exp_SigLIP_224px_Droid_Wipe
+
+    # === GPT-OSS Configs ===
+    GPTOSS_20B_DINOSIGLIP_224PX_MX_BRIDGE = Exp_GPTOSS_20B_DinoSigLIP_224px_Bridge
+    GPTOSS_20B_DINOSIGLIP_224PX_MX_OXE_MAGIC_SOUP_PLUS = Exp_GPTOSS_20B_DinoSigLIP_224px_OXE_Magic_Soup_Plus
+    GPTOSS_120B_DINOSIGLIP_224PX_MX_BRIDGE = Exp_GPTOSS_120B_DinoSigLIP_224px_Bridge
 
     @property
     def vla_id(self) -> str:

@@ -683,6 +683,47 @@ MODEL_REGISTRY = {
             "train_epochs": 1,
         }
     },
+
+    # === GPT-OSS Models ===
+    "gptoss-20b+base": {
+        "model_id": "gptoss-20b+base",
+        "names": ["GPT-OSS 20B", "GPT-OSS 20B Base"],
+        "description": {
+            "name": "GPT-OSS 20B Base",
+            "optimization_procedure": "single-stage",
+            "visual_representation": "CLIP ViT-L/14 @ 336px",
+            "image_processing": "Letterbox",
+            "language_model": "GPT-OSS 20B",
+            "datasets": ["LLaVa v1.5 Instruct"],
+            "train_epochs": 1,
+        }
+    },
+    "gptoss-120b+base": {
+        "model_id": "gptoss-120b+base",
+        "names": ["GPT-OSS 120B", "GPT-OSS 120B Base"],
+        "description": {
+            "name": "GPT-OSS 120B Base",
+            "optimization_procedure": "single-stage",
+            "visual_representation": "CLIP ViT-L/14 @ 336px",
+            "image_processing": "Letterbox",
+            "language_model": "GPT-OSS 120B",
+            "datasets": ["LLaVa v1.5 Instruct"],
+            "train_epochs": 1,
+        }
+    },
+    "gptoss-dinosiglip-224px+20b": {
+        "model_id": "gptoss-dinosiglip-224px+20b",
+        "names": ["GPT-OSS DINOSigLIP 224px 20B"],
+        "description": {
+            "name": "GPT-OSS DINOSigLIP 224px 20B",
+            "optimization_procedure": "single-stage",
+            "visual_representation": "DINOv2 ViT-L/14 + SigLIP ViT-SO/14 @ 224px",
+            "image_processing": "Naive Resize",
+            "language_model": "GPT-OSS 20B",
+            "datasets": ["LLaVa v1.5 Instruct"],
+            "train_epochs": 1,
+        }
+    },
 }
 
 # Build Global Registry (Model ID, Name) -> Metadata

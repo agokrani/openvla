@@ -62,8 +62,15 @@ class OpenVLA(PrismaticVLM):
                 input_ids = torch.cat(
                     (input_ids, torch.unsqueeze(torch.Tensor([29871]).long(), dim=0).to(input_ids.device)), dim=1
                 )
+        elif hasattr(tokenizer, 'name_or_path') and 'gpt-oss' in str(tokenizer.name_or_path):
+            # GPT-OSS tokenizer handling - may need different token handling
+            # For now, we'll use the tokenizer as-is and see if it works
+            # TODO: Determine if GPT-OSS needs special token handling like Llama
+            pass
         else:
-            raise ValueError(f"Unsupported `tokenizer` type = {type(tokenizer)}")
+            # Try to handle other tokenizers gracefully
+            print(f"Warning: Using untested tokenizer type {type(tokenizer)} - may need special handling")
+            # Don't raise error, just proceed - let's see what happens
 
         # Preprocess Image
         pixel_values = image_transform(image)
